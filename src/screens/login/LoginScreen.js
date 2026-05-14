@@ -1,14 +1,14 @@
 import React from 'react';
 import { View, Text, Image } from 'react-native';
-import Candle from '../../components/Candle';
-import ScreenHeader from '../../components/ScreenHeader';
-import { useAlert } from '../../hooks/useAlert ';
-import AlertModal from '../../components/AlertModal';
+import Candle from '../../components/candle/Candle';
+import ScreenHeader from '../../components/screenheader/ScreenHeader';
+import { useAlert } from '../../hooks/useAlert';
+import AlertModal from '../../components/alertmodal/AlertModal';
 import { useNavigation } from '@react-navigation/native';
 import { GoogleAuthProvider, signInWithCredential } from 'firebase/auth';
 import { GoogleSignin, statusCodes } from '@react-native-google-signin/google-signin';
 import { auth } from '../../config/firebase';
-import AsyncButton from '../../components/AsyncButton';
+import AsyncButton from '../../components/asyncbutton/AsyncButton';
 import { useAsyncAction } from '../../hooks/useAsyncAction';
 import styles from './LoginScreen.styles';
 

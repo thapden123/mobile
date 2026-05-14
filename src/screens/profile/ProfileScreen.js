@@ -1,29 +1,30 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from "react";
 import {
-  View, Text, Image, TouchableOpacity,
-  TextInput, ScrollView, ActivityIndicator,
-} from 'react-native';
-import { signOut } from 'firebase/auth';
-import { auth } from '../../config/firebase';
-import { colors } from '../../theme';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useAlert } from '../../hooks/useAlert ';
-import AlertModal from '../../components/AlertModal';
-import ScreenHeader from '../../components/ScreenHeader';
-import AsyncButton from '../../components/AsyncButton';
-import { useAsyncAction } from '../../hooks/useAsyncAction';
-import { doc, setDoc } from 'firebase/firestore';
-import { db } from '../../config/firebase';
-import styles from './ProfileScreen.styles';
+  View,
+  Text,
+  Image,
+  TouchableOpacity,
+  TextInput,
+  ScrollView,
+  ActivityIndicator,
+} from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { colors, spacing, radius, font } from "../../theme";
+import { useAlert } from "../../hooks/useAlert";
+import { useAsyncAction } from "../../hooks/useAsyncAction";
+import { useProfile } from "./useProfile";
+import AlertModal from "../../components/alertmodal/AlertModal";
+import ScreenHeader from "../../components/screenheader/ScreenHeader";
+import AsyncButton from "../../components/asyncbutton/AsyncButton";
+import styles from "./ProfileScreen.styles";
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { formatDate, formatDateOnly } from "../../utils/date";
 
-export default function ProfileScreen({ user, userProfile, navigation }) {
-  const [profile, setProfile] = useState(null);
-  const [phone, setPhone] = useState('');
-  const [postCount, setPostCount] = useState(0);
-  const [posts, setPosts] = useState([]);
-  const [footprints, setFootprints] = useState([]);
+export default function ProfileScreen({ user, userProfile, navigation, isAdmin }) {
+  const insets = useSafeAreaInsets();
+  const { profile, postCount, footprintCount, footprints, phone, setPhone, posts, postsLoading, savePhone, logout } =
+    useProfile(user, userProfile);
   const [editing, setEditing] = useState(false);
-  const [loading, setLoading] = useState(true);
   const savePhoneAction = useAsyncAction();
   const {
     visible,
@@ -37,86 +38,36 @@ export default function ProfileScreen({ user, userProfile, navigation }) {
     onCancel,
   } = useAlert();
 
-  useEffect(() => {
-    if (!user) {
-      setProfile(null);
-      setPhone('');
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    setPosts([]);
-    setPostCount(0);
-    setFootprints([]);
-    const savedPhone = userProfile?.phone || '';
-    setProfile({
-      name: userProfile?.name || user.displayName || '',
-      email: userProfile?.email || user.email || '',
-      avatarUrl: userProfile?.avatarUrl || user.photoURL || '',
-      phone: savedPhone,
-    });
-    setPhone(savedPhone);
-    setLoading(false);
-  }, [user, userProfile]);
+  const isSaveDisabled = phone.trim() === (profile?.phone || "").trim();
 
   const handleSavePhone = async () => {
-    const currentPhone = (profile?.phone || '').trim();
-    const nextPhone = phone.trim();
-    if (nextPhone === currentPhone) {
-      showAlert('Số điện thoại chưa thay đổi');
-      return;
-    }
-    if (!nextPhone.match(/^(0|\+84)\d{9}$/)) {
-      showAlert('Số điện thoại không hợp lệ');
-      return;
-    }
-    if (!user?.uid) {
-      showAlert('Không tìm thấy người dùng');
-      return;
-    }
     try {
-      const usersCollection = process.env.EXPO_PUBLIC_FIRESTORE_USERS || 'users';
-      await setDoc(
-        doc(db, usersCollection, user.uid),
-        { phone: nextPhone },
-        { merge: true },
-      );
-      setProfile(prev => ({ ...prev, phone: nextPhone }));
-      setPhone(nextPhone);
+      await savePhoneAction.run(() => savePhone(phone, showAlert));
       setEditing(false);
     } catch (err) {
-      showAlert(err?.message || 'Không lưu được số điện thoại');
+      showAlert(err?.message || "Không lưu được số điện thoại");
     }
   };
 
   const handleLogout = () => {
-    showAlert('Bạn chắc chắn muốn đăng xuất?', {
+    showAlert("Bạn chắc chắn muốn đăng xuất?", {
       showCancel: true,
-      confirmText: 'Đăng xuất',
-      cancelText: 'Huỷ',
+      confirmText: "Đăng xuất",
+      cancelText: "Huỷ",
       onConfirm: async () => {
         try {
-          await signOut(auth);
-          navigation.reset({
-            index: 0,
-            routes: [{ name: 'Map' }],
-          });
+          await logout();
+          navigation.reset({ index: 0, routes: [{ name: "Map" }] });
         } catch (err) {
-          showAlert(err?.message || 'Đăng xuất thất bại');
+          showAlert(err?.message || "Đăng xuất thất bại");
         }
       },
     });
   };
 
-  const formatDate = (dateStr) => {
-    if (!dateStr) return 'Chưa rõ';
-    const d = new Date(dateStr);
-    return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
-  };
-  const joinDate = formatDate(user?.metadata?.creationTime);
-  const isSaveDisabled = phone.trim() === (profile?.phone || '').trim();
+  const joinDate = formatDateOnly(user?.metadata?.creationTime) || "Chưa rõ";
 
-  if (loading) {
+  if (!profile) {
     return (
       <View style={styles.center}>
         <ActivityIndicator color={colors.primary} size="large" />
@@ -125,111 +76,172 @@ export default function ProfileScreen({ user, userProfile, navigation }) {
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <ScreenHeader title="Hồ sơ" />
+    <View style={{ flex: 1, backgroundColor: colors.white }}>
+      <View style={{ flex: 1 }}>
+        <ScreenHeader title="Hồ sơ" />
 
-      <View style={styles.avatarSection}>
-        <Image
-          source={{ uri: user?.photoURL || profile?.avatarUrl || 'https://cdn-icons-png.flaticon.com/512/149/149071.png' }}
-          style={styles.avatar}
-        />
-        <Text style={styles.name}>{user?.displayName || profile?.name || 'Người dùng'}</Text>
-        <Text style={styles.email}>{user?.email || profile?.email || ''}</Text>
-        <Text style={styles.joinDate}>Tham gia từ: {joinDate}</Text>
-        <View style={styles.statsContainer}>
-          <View style={styles.statsRow}>
-            <MaterialCommunityIcons name="candle" size={20} color={colors.primary} style={styles.statsIcon} />
-            <Text style={styles.statsLabel}>Thắp đèn:</Text>
-            <Text style={styles.statsValue}>{postCount}</Text>
-          </View>
-          <View style={styles.statsRow}>
-            <MaterialCommunityIcons name="shoe-print" size={20} color={colors.primary} style={styles.statsIcon} />
-            <Text style={styles.statsLabel}>Dấu chân:</Text>
-            <Text style={styles.statsValue}>{footprints.length}</Text>
-          </View>
-        </View>
-      </View>
-
-      <View style={styles.card}>
-        <Text style={styles.cardLabel}>Số điện thoại</Text>
-        {editing ? (
-          <View style={styles.editRow}>
-            <TextInput
-              style={styles.input}
-              value={phone}
-              onChangeText={setPhone}
-              keyboardType="phone-pad"
-              placeholder="Nhập số điện thoại"
-              placeholderTextColor={colors.gray}
-              autoFocus
+        <ScrollView
+          style={styles.container}
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.avatarSection}>
+            <Image
+              source={{
+                uri:
+                  user?.photoURL ||
+                  profile.avatarUrl ||
+                  "https://cdn-icons-png.flaticon.com/512/149/149071.png",
+              }}
+              style={styles.avatar}
             />
-            <AsyncButton
-              style={[styles.saveBtn, isSaveDisabled && styles.saveBtnDisabled]}
-              onPress={() => savePhoneAction.run(handleSavePhone)}
-              disabled={isSaveDisabled}
-              loading={savePhoneAction.loading}
-            >
-              <Text style={[styles.saveBtnText, isSaveDisabled && styles.saveBtnTextDisabled]}>Lưu</Text>
-            </AsyncButton>
-          </View>
-        ) : profile?.phone ? (
-          <View style={styles.phoneRow}>
-            <Text style={styles.phoneText}>{profile.phone}</Text>
-            <TouchableOpacity onPress={() => setEditing(true)}>
-              <Text style={styles.editText}>Đổi số điện thoại</Text>
-            </TouchableOpacity>
-          </View>
-        ) : (
-          <TouchableOpacity style={styles.phoneRow} onPress={() => setEditing(true)}>
-            <Text style={styles.phoneText}>
-              {profile?.phone || 'Chưa cập nhật'}
+            <Text style={styles.name}>
+              {user?.displayName || profile.name || "Người dùng"}
             </Text>
-            <Text style={styles.editText}>Thêm</Text>
+            <Text style={styles.email}>
+              {user?.email || profile.email || ""}
+            </Text>
+            <Text style={styles.joinDate}>Tham gia từ: {joinDate}</Text>
+
+            <View style={styles.statsContainer}>
+              <View style={styles.statsRow}>
+                <MaterialCommunityIcons name="candle" size={20} color={colors.primary} style={styles.statsIcon} />
+                <Text style={styles.statsLabel}>Thắp đèn:</Text>
+                <Text style={styles.statsValue}>{postCount}</Text>
+              </View>
+              <View style={styles.statsRow}>
+                <MaterialCommunityIcons name="shoe-print" size={20} color={colors.primary} style={styles.statsIcon} />
+                <Text style={styles.statsLabel}>Dấu chân:</Text>
+                <Text style={styles.statsValue}>{footprintCount}</Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.card}>
+            <Text style={styles.cardLabel}>Số điện thoại</Text>
+            {editing ? (
+              <View style={styles.editRow}>
+                <TextInput
+                  style={styles.input}
+                  value={phone}
+                  onChangeText={setPhone}
+                  keyboardType="phone-pad"
+                  placeholder="Nhập số điện thoại"
+                  placeholderTextColor={colors.gray}
+                  autoFocus
+                />
+                <AsyncButton
+                  style={[styles.saveBtn, isSaveDisabled && styles.saveBtnDisabled]}
+                  onPress={handleSavePhone}
+                  disabled={isSaveDisabled}
+                  loading={savePhoneAction.loading}
+                >
+                  <Text style={[styles.saveBtnText, isSaveDisabled && styles.saveBtnTextDisabled]}>Lưu</Text>
+                </AsyncButton>
+              </View>
+            ) : (
+              <View style={styles.phoneRow}>
+                <Text style={styles.phoneText}>{profile.phone || "Chưa cập nhật"}</Text>
+                <TouchableOpacity onPress={() => setEditing(true)}>
+                  <Text style={styles.editText}>{profile.phone ? "Đổi số" : "Thêm"}</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
+
+          <View style={styles.card}>
+            <View style={styles.cardHeader}>
+              <Text style={styles.cardLabel}>Danh sách nến đã thắp</Text>
+              {posts.length > 0 && (
+                <TouchableOpacity
+                  style={styles.viewAllBtn}
+                  onPress={() => navigation.navigate("ListPost", { items: posts })}
+                >
+                  <Text style={styles.viewAllText}>Xem tất cả</Text>
+                  <MaterialCommunityIcons name="chevron-right" size={16} color={colors.primary} />
+                </TouchableOpacity>
+              )}
+            </View>
+            {postsLoading ? (
+              <ActivityIndicator color={colors.primary} />
+            ) : posts.length === 0 ? (
+              <Text style={styles.emptyText}>Bạn chưa thắp ngọn nến nào.</Text>
+            ) : (
+              posts.map((post) => (
+                <View key={post.id} style={styles.postItem}>
+                  <View style={styles.postIconWrapper}>
+                    <MaterialCommunityIcons name="candle" size={24} color={colors.primary} />
+                  </View>
+                  <View style={styles.postInfo}>
+                    <View style={styles.postTitleRow}>
+                      <Text style={styles.postTitle} numberOfLines={1}>{post.title || "Chưa có tiêu đề"}</Text>
+                      {post.status === 0 && (
+                        <View style={[styles.statusTag, styles.statusPending]}>
+                          <Text style={[styles.statusText, styles.statusPendingText]}>CHỜ DUYỆT</Text>
+                        </View>
+                      )}
+                    </View>
+                    <Text style={styles.postDesc} numberOfLines={1}>{post.description || "Chưa có mô tả"}</Text>
+                  </View>
+                </View>
+              ))
+            )}
+          </View>
+
+          <View style={styles.card}>
+            <View style={styles.cardHeader}>
+              <Text style={styles.cardLabel}>Danh sách dấu chân</Text>
+              <TouchableOpacity
+                style={styles.viewAllBtn}
+                onPress={() => navigation.navigate("ListFootPrint", { items: footprints })}>
+                <Text style={styles.viewAllText}>Xem tất cả</Text>
+                <MaterialCommunityIcons name="chevron-right" size={16} color={colors.primary} />
+              </TouchableOpacity>
+            </View>
+            {footprints.length === 0 ? (
+              <Text style={styles.emptyText}>Bạn chưa để lại dấu chân nào.</Text>
+            ) : (
+              footprints.map((footprint) => (
+                <TouchableOpacity
+                  key={footprint.id}
+                  style={styles.postItem}
+                  onPress={() => navigation.navigate("PostDetail", { item: { id: footprint.postId } })}
+                >
+                  <View style={styles.postIconWrapper}>
+                    <MaterialCommunityIcons name="shoe-print" size={24} color={colors.primary} />
+                  </View>
+                  <View style={styles.postInfo}>
+                    <View style={styles.postTitleRow}>
+                      <Text style={styles.postTitle} numberOfLines={1}>
+                        {footprint.title}
+                      </Text>
+                      <Text style={styles.postTime}>
+                        {formatDate(footprint.timestamp)}
+                      </Text>
+                    </View>
+                    <Text style={styles.postDesc} numberOfLines={1}>
+                      {footprint.location || footprint.description || "Đã đặt chân tại đây"}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              ))
+            )}
+          </View>
+
+          <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
+            <Text style={styles.logoutText}>Đăng xuất</Text>
           </TouchableOpacity>
-        )}
+        </ScrollView>
       </View>
 
-      <View style={styles.card}>
-        <Text style={styles.cardLabel}>Danh sách điểm đã ghim</Text>
-        {posts.length === 0 ? (
-          <Text style={styles.emptyText}>Bạn chưa thắp ngọn nến nào.</Text>
-        ) : (
-          posts.map(post => (
-            <View key={post.id} style={styles.postItem}>
-              <View style={styles.postIconWrapper}>
-                <MaterialCommunityIcons name="candle" size={24} color={colors.primary} />
-              </View>
-              <View style={styles.postInfo}>
-                <Text style={styles.postTitle}>{post.title || 'Chưa có tiêu đề'}</Text>
-                <Text style={styles.postDesc} numberOfLines={1}>{post.description || 'Chưa có mô tả'}</Text>
-              </View>
-            </View>
-          ))
-        )}
-      </View>
-
-      <View style={styles.card}>
-        <Text style={styles.cardLabel}>Danh sách dấu chân</Text>
-        {footprints.length === 0 ? (
-          <Text style={styles.emptyText}>Bạn chưa để lại dấu chân nào.</Text>
-        ) : (
-          footprints.map(footprint => (
-            <View key={footprint.id} style={styles.postItem}>
-              <View style={styles.postIconWrapper}>
-                <MaterialCommunityIcons name="shoe-print" size={24} color={colors.primary} />
-              </View>
-              <View style={styles.postInfo}>
-                <Text style={styles.postTitle}>{footprint.postTitle || 'Điểm ghim ẩn danh'}</Text>
-                <Text style={styles.postDesc} numberOfLines={1}>{footprint.postDescription || 'Không có mô tả'}</Text>
-              </View>
-            </View>
-          ))
-        )}
-      </View>
-
-      <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
-        <Text style={styles.logoutText}>Đăng xuất</Text>
-      </TouchableOpacity>
+      {isAdmin && (
+        <TouchableOpacity
+          style={[styles.adminFloatingBtn, { bottom: insets.bottom + spacing.lg }]}
+          onPress={() => navigation.navigate("AdminPost")}
+        >
+          <MaterialCommunityIcons name="shield-account" size={28} color={colors.white} />
+        </TouchableOpacity>
+      )}
 
       <AlertModal
         visible={visible}
@@ -241,7 +253,6 @@ export default function ProfileScreen({ user, userProfile, navigation }) {
         cancelText={cancelText}
         showCancel={showCancel}
       />
-    </ScrollView>
+    </View>
   );
 }
-

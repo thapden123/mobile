@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Modal } from 'react-native';
-import AsyncButton from '../AsyncButton';
+import AsyncButton from '../asyncbutton/AsyncButton';
 import { useAsyncAction } from '../../hooks/useAsyncAction';
-import { useAlert } from '../../hooks/useAlert ';
-import AlertModal from '../AlertModal';
+import { useAlert } from '../../hooks/useAlert';
+import AlertModal from '../alertmodal/AlertModal';
 import styles from './PhoneModal.styles';
 
 export default function PhoneModal({ visible, onClose, onSuccess, onSave }) {

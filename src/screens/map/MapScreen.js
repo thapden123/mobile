@@ -1,21 +1,32 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { View, TouchableOpacity, Text, Modal, Image, TextInput, Linking, Platform } from 'react-native';
-import { Ionicons, MaterialIcons } from '@expo/vector-icons';
-import * as Location from 'expo-location';
-import OSMMap from '../../components/osm/OSMMap';
-import styles from './MapScreen.styles';
-import AsyncButton from '../../components/AsyncButton';
-import { useAsyncAction } from '../../hooks/useAsyncAction';
-import { colors } from '../../theme';
-import { useAlert } from '../../hooks/useAlert ';
-import AlertModal from '../../components/AlertModal';
-import { getPosts } from '../../api/posts';
+import React, { useEffect, useState, useRef, useCallback } from "react";
+import {
+  View,
+  TouchableOpacity,
+  Text,
+  Modal,
+  Image,
+  TextInput,
+} from "react-native";
+import { Ionicons, MaterialIcons } from "@expo/vector-icons";
+import OSMMap from "../../components/osm/OSMMap";
+import AsyncButton from "../../components/asyncbutton/AsyncButton";
+import AlertModal from "../../components/alertmodal/AlertModal";
+import { useAsyncAction } from "../../hooks/useAsyncAction";
+import { useAlert } from "../../hooks/useAlert";
+import { useLocation } from "../../hooks/useLocation";
+import { getPostPins, getPostDetail } from '../../api/posts';
+import { colors } from "../../theme";
+import styles from "./MapScreen.styles";
 
-export default function MapScreen({ navigation, user }) {
-  const [posts, setPosts] = useState([]);
+export default function MapScreen({ navigation, route, user }) {
+  const focusParams = route?.params;
+
   const [showLoginModal, setShowLoginModal] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
+
   const mapRef = useRef(null);
+  const fetchingRef = useRef(false);
+
   const {
     visible,
     message,
@@ -27,117 +38,112 @@ export default function MapScreen({ navigation, user }) {
     onConfirm,
     onCancel,
   } = useAlert();
-
   const gps = useAsyncAction();
-  const post = useAsyncAction();
   const search = useAsyncAction();
-
-  const handleGPS = async () => {
-    try {
-      const currentPermission = await Location.getForegroundPermissionsAsync();
-      let permission = currentPermission;
-
-      if (permission.status !== 'granted' && permission.canAskAgain) {
-        permission = await Location.requestForegroundPermissionsAsync();
-      }
-
-      if (permission.status !== 'granted') {
-        showAlert('Vui lòng cấp quyền vị trí để định vị.', {
-          showCancel: true,
-          confirmText: 'Mở cài đặt',
-          cancelText: 'Đóng',
-          onConfirm: () => Linking.openSettings(),
-        });
-        return;
-      }
-
-      const servicesEnabled = await Location.hasServicesEnabledAsync();
-      if (!servicesEnabled && Platform.OS === 'android') {
-        await Location.enableNetworkProviderAsync();
-      }
-
-      const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Highest });
-      if (mapRef.current && mapRef.current.setUserLocation) {
-        mapRef.current.setUserLocation(pos.coords.latitude, pos.coords.longitude);
-      }
-    } catch (err) {
-      showAlert('Không lấy được vị trí hiện tại.');
-    }
-  };
+  const { coordinates, fetchLocation } = useLocation();
 
   useEffect(() => {
-    let isActive = true;
-    const loadPosts = async () => {
-      try {
-        const data = await getPosts();
-        if (isActive) setPosts(Array.isArray(data) ? data : []);
-      } catch {
-        if (isActive) setPosts([]);
-      }
-    };
-    loadPosts();
-    return () => {
-      isActive = false;
-    };
+    if (coordinates && mapRef.current?.setUserLocation) {
+      mapRef.current.setUserLocation(
+        coordinates.latitude,
+        coordinates.longitude,
+      );
+    }
+  }, [coordinates]);
+
+  useEffect(() => {
+    if (
+      !focusParams?.focusId ||
+      !focusParams?.latitude ||
+      !focusParams?.longitude
+    )
+      return;
+    const timer = setTimeout(() => {
+      mapRef.current?.focusPin(
+        focusParams.focusId,
+        focusParams.latitude,
+        focusParams.longitude,
+      );
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [focusParams]);
+
+  const fetchPins = useCallback(async (bbox) => {
+    if (fetchingRef.current) return;
+    fetchingRef.current = true;
+    try {
+      const { swLat, swLng, neLat, neLng } = bbox;
+      const data = await getPostPins(swLat, swLng, neLat, neLng);
+      mapRef.current?.loadPins(data);
+    } catch {
+    } finally {
+      fetchingRef.current = false;
+    }
   }, []);
+
+  const handlePinPress = useCallback(async (pin) => {
+    if (!user) { setShowLoginModal(true); return; }
+    mapRef.current?.focusPin(pin.id, pin.latitude, pin.longitude);
+    
+    // Tự động chuyển sang màn hình chi tiết
+    try {
+      const fullDetail = await getPostDetail(pin.id);
+      navigation.navigate('PostDetail', { item: fullDetail });
+    } catch (err) {
+      console.error("Lỗi khi lấy chi tiết:", err);
+    }
+  }, [user, navigation]);
+
+  const handleBoundsChange = useCallback(
+    (bbox) => {
+      fetchPins(bbox);
+    },
+    [fetchPins],
+  );
 
   const handlePost = () => {
     if (!user) {
       setShowLoginModal(true);
       return;
     }
-    navigation.navigate('Post');
+    navigation.navigate("Post");
   };
 
   const handleSearch = async () => {
     const keyword = searchQuery.trim();
     if (!keyword) {
-      showAlert('Nhập từ khoá để tìm kiếm.');
+      showAlert("Nhập từ khoá để tìm kiếm.");
       return;
     }
     try {
-      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(keyword)}`;
-      const res = await fetch(url, {
-        headers: {
-          'Accept': 'application/json',
-          'User-Agent': 'lanh-app',
-        },
-      });
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(keyword)}`,
+        { headers: { Accept: "application/json", "User-Agent": "lanh-app" } },
+      );
       const data = await res.json();
-      if (!data || data.length === 0) {
-        showAlert('Không tìm thấy địa điểm phù hợp.');
+      if (!data?.length) {
+        showAlert("Không tìm thấy địa điểm phù hợp.");
         return;
       }
-      const lat = parseFloat(data[0].lat);
-      const lng = parseFloat(data[0].lon);
-      if (mapRef.current && mapRef.current.flyTo) {
-        mapRef.current.flyTo(lat, lng, 16);
-      }
-    } catch (err) {
-      showAlert('Tìm kiếm thất bại.');
+      mapRef.current?.flyTo(
+        parseFloat(data[0].lat),
+        parseFloat(data[0].lon),
+        16,
+      );
+    } catch {
+      showAlert("Tìm kiếm thất bại.");
     }
   };
-
-  const markers = posts
-    .filter(p => p.coordinates?.latitude && p.coordinates?.longitude)
-    .map(p => ({
-      id: p.id || p._id,
-      lat: p.coordinates.latitude,
-      lng: p.coordinates.longitude,
-      title: p.location,
-      description: p.note,
-    }));
 
   return (
     <View style={styles.container}>
       <OSMMap
         ref={mapRef}
-        markers={markers}
+        markers={[]}
         initialCenter={{ lat: 10.8231, lng: 106.6297 }}
         zoom={12}
-        onMarkerPress={(marker) => {
-          if (!user) setShowLoginModal(true);
-        }}
+        onMarkerPress={handlePinPress}
+        onBoundsChange={handleBoundsChange}
       />
 
       <View style={styles.topBar}>
@@ -156,7 +162,7 @@ export default function MapScreen({ navigation, user }) {
 
         <AsyncButton
           style={styles.gpsBtn}
-          onPress={() => gps.run(handleGPS)}
+          onPress={() => gps.run(fetchLocation)}
           loading={gps.loading}
           indicatorColor={colors.primary}
         >
@@ -166,26 +172,30 @@ export default function MapScreen({ navigation, user }) {
         {user ? (
           <TouchableOpacity
             style={styles.avatarBtn}
-            onPress={() => navigation.navigate('Profile')}
+            onPress={() => navigation.navigate("Profile")}
           >
             <Image
-              source={{ uri: user.photoURL || 'https://cdn-icons-png.flaticon.com/512/149/149071.png' }}
+              source={{
+                uri:
+                  user.photoURL ||
+                  "https://cdn-icons-png.flaticon.com/512/149/149071.png",
+              }}
               style={styles.avatar}
             />
           </TouchableOpacity>
         ) : (
           <TouchableOpacity
             style={styles.loginBtn}
-            onPress={() => navigation.navigate('Login')}
+            onPress={() => navigation.navigate("Login")}
           >
             <Text style={styles.loginBtnText}>Đăng nhập</Text>
           </TouchableOpacity>
         )}
       </View>
 
-      <AsyncButton style={styles.postButton} onPress={() => post.run(handlePost)} loading={post.loading}>
+      <TouchableOpacity style={styles.postButton} onPress={handlePost}>
         <Text style={styles.postButtonText}>+ Thắp đèn</Text>
-      </AsyncButton>
+      </TouchableOpacity>
 
       <Modal visible={showLoginModal} transparent animationType="slide">
         <View style={styles.overlay}>
@@ -198,7 +208,7 @@ export default function MapScreen({ navigation, user }) {
               style={styles.modalButton}
               onPress={() => {
                 setShowLoginModal(false);
-                navigation.navigate('Login');
+                navigation.navigate("Login");
               }}
             >
               <Text style={styles.modalButtonText}>Đăng nhập</Text>
@@ -223,4 +233,3 @@ export default function MapScreen({ navigation, user }) {
     </View>
   );
 }
-

@@ -1,5 +1,14 @@
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL;
 
+const parseResponse = async (res) => {
+  const text = await res.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+};
+
 const getAuthHeaders = async () => {
   const { getAuth } = await import('firebase/auth');
   const user = getAuth().currentUser;
@@ -13,8 +22,9 @@ export const apiGet = async (path) => {
   const res = await fetch(`${BASE_URL}${path}`, {
     headers: await getAuthHeaders(),
   });
-  if (!res.ok) throw await res.json();
-  return res.json();
+  const data = await parseResponse(res);
+  if (!res.ok) throw data;
+  return data;
 };
 
 export const apiPost = async (path, body) => {
@@ -27,8 +37,9 @@ export const apiPost = async (path, body) => {
     },
     body: isFormData ? body : JSON.stringify(body),
   });
-  if (!res.ok) throw await res.json();
-  return res.json();
+  const data = await parseResponse(res);
+  if (!res.ok) throw data;
+  return data;
 };
 
 export const apiPatch = async (path, body) => {
@@ -40,8 +51,9 @@ export const apiPatch = async (path, body) => {
     },
     body: JSON.stringify(body),
   });
-  if (!res.ok) throw await res.json();
-  return res.json();
+  const data = await parseResponse(res);
+  if (!res.ok) throw data;
+  return data;
 };
 
 export const apiDelete = async (path) => {
@@ -49,6 +61,7 @@ export const apiDelete = async (path) => {
     method: 'DELETE',
     headers: await getAuthHeaders(),
   });
-  if (!res.ok) throw await res.json();
-  return res.json();
+  const data = await parseResponse(res);
+  if (!res.ok) throw data;
+  return data;
 };

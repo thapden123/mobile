@@ -47,10 +47,7 @@ export default StyleSheet.create({
     borderColor: colors.primary,
     overflow: 'hidden',
   },
-  avatar: {
-    width: '100%',
-    height: '100%',
-  },
+  avatar: { width: '100%', height: '100%' },
   loginBtn: {
     backgroundColor: colors.primary,
     borderRadius: radius.full,
@@ -58,11 +55,7 @@ export default StyleSheet.create({
     paddingVertical: spacing.sm,
     elevation: 4,
   },
-  loginBtnText: {
-    color: colors.white,
-    fontSize: font.md,
-    fontWeight: font.bold,
-  },
+  loginBtnText: { color: colors.white, fontSize: font.md, fontWeight: font.bold },
 
   postButton: {
     position: 'absolute',
@@ -75,6 +68,78 @@ export default StyleSheet.create({
     elevation: 5,
   },
   postButtonText: { color: colors.white, fontSize: font.lg, fontWeight: font.bold },
+
+  detailSheet: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: colors.white,
+    borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg,
+    maxHeight: '55%',
+    elevation: 12,
+  },
+  detailClose: {
+    position: 'absolute',
+    top: spacing.sm,
+    right: spacing.md,
+    zIndex: 10,
+    padding: spacing.xs,
+  },
+  detailLoader: {
+    marginVertical: spacing.xl,
+  },
+  detailImage: {
+    width: '100%',
+    height: 180,
+    borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg,
+  },
+  detailBody: {
+    padding: spacing.md,
+    paddingBottom: spacing.xl,
+  },
+  detailTitle: {
+    fontSize: font.lg,
+    fontWeight: font.bold,
+    color: colors.text,
+    marginBottom: spacing.xs,
+  },
+  detailRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    marginBottom: spacing.xs,
+  },
+  detailLocation: {
+    fontSize: font.sm,
+    color: colors.gray,
+    flex: 1,
+  },
+  detailDesc: {
+    fontSize: font.md,
+    color: colors.text,
+    marginVertical: spacing.sm,
+    lineHeight: 22,
+  },
+  detailPhone: {
+    fontSize: font.md,
+    color: colors.primary,
+    textDecorationLine: 'underline',
+  },
+  checkInBtn: {
+    marginTop: spacing.md,
+    backgroundColor: colors.primary,
+    borderRadius: radius.sm,
+    paddingVertical: spacing.sm,
+    alignItems: 'center',
+  },
+  checkInBtnText: {
+    color: colors.white,
+    fontWeight: font.bold,
+    fontSize: font.md,
+  },
 
   overlay: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' },
   modal: {
