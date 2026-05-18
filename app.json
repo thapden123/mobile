@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Lanh",
-    "slug": "Lanh",
-    "scheme": "com.anonymous.lanh",
+    "name": "Thắp Đèn",
+    "slug": "ThapDen",
+    "scheme": "com.anonymous.Lanh",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/ThapDen.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": false,
     "splash": {
@@ -23,7 +23,7 @@
         "ACCESS_COARSE_LOCATION"
       ],
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
+        "foregroundImage": "./assets/ThapDen.png",
         "backgroundColor": "#ffffff"
       },
       "jsEngine": "hermes",

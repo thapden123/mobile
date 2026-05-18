@@ -4,7 +4,7 @@ import { createStackNavigator } from "@react-navigation/stack";
 import { onAuthStateChanged } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { auth, db } from "../config/firebase";
-import LoginScreen from "../screens/Login/LoginScreen";
+import LoginScreen from "../screens/Lgin/LoginScreen";
 import MapScreen from "../screens/Map/MapScreen";
 import PostScreen from "../screens/Post/PostScreen";
 import ListPostScreen from "../screens/ListPost/ListPostScreen";
