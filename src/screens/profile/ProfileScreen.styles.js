@@ -53,38 +53,6 @@ export default StyleSheet.create({
   cardLabel: { fontSize: font.sm, color: colors.gray },
   viewAllText: { fontSize: 12, color: colors.primary, fontWeight: font.bold },
   viewAllBtn: { flexDirection: 'row', alignItems: 'center' },
-  phoneRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  phoneText: { fontSize: font.lg, color: colors.text },
-  editText: { fontSize: font.md, color: colors.primary },
-
-  editRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  input: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: colors.primary,
-    borderRadius: radius.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    fontSize: font.lg,
-    color: colors.text,
-  },
-  saveBtn: {
-    backgroundColor: colors.primary,
-    borderRadius: radius.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    minWidth: 60,
-    alignItems: 'center',
-  },
-  saveBtnDisabled: {
-    backgroundColor: colors.grayBorder,
-  },
-  saveBtnText: { color: colors.white, fontWeight: font.bold },
-  saveBtnTextDisabled: { color: colors.gray },
 
   emptyText: { fontSize: font.md, color: colors.gray, fontStyle: 'italic', marginTop: spacing.sm },
   postItem: {

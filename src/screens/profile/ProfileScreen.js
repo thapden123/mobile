@@ -1,31 +1,26 @@
-import React, { useState } from "react";
+import React from "react";
 import {
   View,
   Text,
   Image,
   TouchableOpacity,
-  TextInput,
   ScrollView,
   ActivityIndicator,
 } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { colors, spacing, radius, font } from "../../theme";
+import { colors, spacing } from "../../theme";
 import { useAlert } from "../../hooks/useAlert";
-import { useAsyncAction } from "../../hooks/useAsyncAction";
 import { useProfile } from "./useProfile";
 import AlertModal from "../../components/alertmodal/AlertModal";
 import ScreenHeader from "../../components/screenheader/ScreenHeader";
-import AsyncButton from "../../components/asyncbutton/AsyncButton";
 import styles from "./ProfileScreen.styles";
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { formatDate, formatDateOnly } from "../../utils/date";
 
-export default function ProfileScreen({ user, userProfile, navigation, isAdmin }) {
+export default function ProfileScreen({ user, navigation, isAdmin }) {
   const insets = useSafeAreaInsets();
-  const { profile, postCount, footprintCount, footprints, phone, setPhone, posts, postsLoading, savePhone, logout } =
-    useProfile(user, userProfile);
-  const [editing, setEditing] = useState(false);
-  const savePhoneAction = useAsyncAction();
+  const { profile, postCount, footprintCount, footprints, posts, postsLoading, footprintsLoading, logout } =
+    useProfile(user);
   const {
     visible,
     message,
@@ -37,17 +32,6 @@ export default function ProfileScreen({ user, userProfile, navigation, isAdmin }
     onConfirm,
     onCancel,
   } = useAlert();
-
-  const isSaveDisabled = phone.trim() === (profile?.phone || "").trim();
-
-  const handleSavePhone = async () => {
-    try {
-      await savePhoneAction.run(() => savePhone(phone, showAlert));
-      setEditing(false);
-    } catch (err) {
-      showAlert(err?.message || "Không lưu được số điện thoại");
-    }
-  };
 
   const handleLogout = () => {
     showAlert("Bạn chắc chắn muốn đăng xuất?", {
@@ -118,38 +102,6 @@ export default function ProfileScreen({ user, userProfile, navigation, isAdmin }
           </View>
 
           <View style={styles.card}>
-            <Text style={styles.cardLabel}>Số điện thoại</Text>
-            {editing ? (
-              <View style={styles.editRow}>
-                <TextInput
-                  style={styles.input}
-                  value={phone}
-                  onChangeText={setPhone}
-                  keyboardType="phone-pad"
-                  placeholder="Nhập số điện thoại"
-                  placeholderTextColor={colors.gray}
-                  autoFocus
-                />
-                <AsyncButton
-                  style={[styles.saveBtn, isSaveDisabled && styles.saveBtnDisabled]}
-                  onPress={handleSavePhone}
-                  disabled={isSaveDisabled}
-                  loading={savePhoneAction.loading}
-                >
-                  <Text style={[styles.saveBtnText, isSaveDisabled && styles.saveBtnTextDisabled]}>Lưu</Text>
-                </AsyncButton>
-              </View>
-            ) : (
-              <View style={styles.phoneRow}>
-                <Text style={styles.phoneText}>{profile.phone || "Chưa cập nhật"}</Text>
-                <TouchableOpacity onPress={() => setEditing(true)}>
-                  <Text style={styles.editText}>{profile.phone ? "Đổi số" : "Thêm"}</Text>
-                </TouchableOpacity>
-              </View>
-            )}
-          </View>
-
-          <View style={styles.card}>
             <View style={styles.cardHeader}>
               <Text style={styles.cardLabel}>Danh sách nến đã thắp</Text>
               {posts.length > 0 && (
@@ -198,7 +150,9 @@ export default function ProfileScreen({ user, userProfile, navigation, isAdmin }
                 <MaterialCommunityIcons name="chevron-right" size={16} color={colors.primary} />
               </TouchableOpacity>
             </View>
-            {footprints.length === 0 ? (
+            {footprintsLoading ? (
+              <ActivityIndicator color={colors.primary} />
+            ) : footprints.length === 0 ? (
               <Text style={styles.emptyText}>Bạn chưa để lại dấu chân nào.</Text>
             ) : (
               footprints.map((footprint) => (

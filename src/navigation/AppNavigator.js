@@ -2,8 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { NavigationContainer } from "@react-navigation/native";
 import { createStackNavigator } from "@react-navigation/stack";
 import { onAuthStateChanged } from "firebase/auth";
-import { doc, getDoc } from "firebase/firestore";
-import { auth, db } from "../config/firebase";
+import { auth } from "../config/firebase";
 import LoginScreen from "../screens/Lgin/LoginScreen";
 import MapScreen from "../screens/Map/MapScreen";
 import PostScreen from "../screens/Post/PostScreen";
@@ -20,7 +19,6 @@ const Stack = createStackNavigator();
 export default function AppNavigator() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [user, setUser] = useState(null);
-  const [userProfile, setUserProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const navigationRef = useRef(null);
   const [navReady, setNavReady] = useState(false);
@@ -37,19 +35,9 @@ export default function AppNavigator() {
     let isActive = true;
     const loadProfile = async () => {
       if (!user) {
-        setUserProfile(null);
         setIsAdmin(false);
         return;
       }
-      const usersCollection = process.env.EXPO_PUBLIC_FIRESTORE_USERS || "users";
-      let phone = "";
-      try {
-        const snap = await getDoc(doc(db, usersCollection, user.uid));
-        phone = snap.exists() ? snap.data().phone || "" : "";
-      } catch {
-        phone = "";
-      }
-
       try {
         const me = await getMe();
         // Backend trả về trực tiếp giá trị boolean
@@ -58,7 +46,6 @@ export default function AppNavigator() {
         console.error("Lỗi khi lấy thông tin Admin:", err);
         if (isActive) setIsAdmin(false);
       }
-      if (isActive) setUserProfile({ phone });
     };
     loadProfile();
     return () => { isActive = false; };
@@ -79,12 +66,7 @@ export default function AppNavigator() {
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Map">
           {(props) => (
-            <MapScreen 
-              {...props} 
-              user={user} 
-              userProfile={userProfile} 
-              isAdmin={isAdmin} 
-            />
+            <MapScreen {...props} user={user} isAdmin={isAdmin} />
           )}
         </Stack.Screen>
 
@@ -98,13 +80,13 @@ export default function AppNavigator() {
 
         <Stack.Screen name="Post">
           {(props) => (
-            <PostScreen {...props} user={user} userProfile={userProfile} />
+            <PostScreen {...props} user={user} />
           )}
         </Stack.Screen>
 
         <Stack.Screen name="Profile">
           {(props) => (
-            <ProfileScreen {...props} user={user} userProfile={userProfile} isAdmin={isAdmin} />
+            <ProfileScreen {...props} user={user} isAdmin={isAdmin} />
           )}
         </Stack.Screen>
 
