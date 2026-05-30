@@ -1,6 +1,9 @@
-import { useState, useCallback } from 'react';
+import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import AlertModal from '../components/alertmodal/AlertModal';
 
-export function useAlert() {
+const AlertContext = createContext(null);
+
+export function AlertProvider({ children }) {
   const [visible, setVisible] = useState(false);
   const [message, setMessage] = useState('');
   const [confirmText, setConfirmText] = useState('OK');
@@ -33,7 +36,7 @@ export function useAlert() {
     if (cancelAction) cancelAction();
   }, [cancelAction]);
 
-  return {
+  const value = useMemo(() => ({
     visible,
     message,
     showAlert,
@@ -43,5 +46,27 @@ export function useAlert() {
     showCancel,
     onConfirm: handleConfirm,
     onCancel: handleCancel,
-  };
+  }), [visible, message, showAlert, hideAlert, confirmText, cancelText, showCancel, handleConfirm, handleCancel]);
+
+  return (
+    <AlertContext.Provider value={value}>
+      {children}
+      <AlertModal
+        visible={visible}
+        message={message}
+        onClose={hideAlert}
+        onConfirm={handleConfirm}
+        onCancel={handleCancel}
+        confirmText={confirmText}
+        cancelText={cancelText}
+        showCancel={showCancel}
+      />
+    </AlertContext.Provider>
+  );
+}
+
+export function useAlert() {
+  const context = useContext(AlertContext);
+  if (!context) throw new Error('useAlert must be used within AlertProvider');
+  return context;
 }

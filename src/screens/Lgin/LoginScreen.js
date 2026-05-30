@@ -3,7 +3,6 @@ import { View, Text, Image } from 'react-native';
 import Candle from '../../components/candle/Candle';
 import ScreenHeader from '../../components/screenheader/ScreenHeader';
 import { useAlert } from '../../hooks/useAlert';
-import AlertModal from '../../components/alertmodal/AlertModal';
 import { useNavigation } from '@react-navigation/native';
 import { GoogleAuthProvider, signInWithCredential } from 'firebase/auth';
 import { GoogleSignin, statusCodes } from '@react-native-google-signin/google-signin';
@@ -19,7 +18,7 @@ GoogleSignin.configure({
 export default function LoginScreen() {
   const { run, loading } = useAsyncAction();
   const navigation = useNavigation();
-  const { visible, message, showAlert, hideAlert } = useAlert();
+  const { showAlert } = useAlert();
 
   const handleGoogleLogin = async () => {
     try {
@@ -64,7 +63,6 @@ export default function LoginScreen() {
           <Text style={styles.googleButtonText}>Đăng nhập bằng Google</Text>
         </AsyncButton>
       </View>
-      <AlertModal visible={visible} message={message} onClose={hideAlert} />
     </View>
   );
 }

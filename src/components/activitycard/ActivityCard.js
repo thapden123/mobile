@@ -5,11 +5,12 @@ import styles from "./ActivityCard.styles";
 import { formatDate } from "../../utils/date";
 
 export default function ActivityCard({ item, onShare, onViewMap, showStatus = false }) {
-  const hasStatus = showStatus && (item.status === 0 || item.status === 1 || item.status === 3);
-  
-  const statusLabel = item.status === 0 || item.status === 1 ? 'CHỜ DUYỆT' : item.status === 3 ? 'BỊ TỪ CHỐI' : 'ĐÃ DUYỆT';
-  const statusColor = (item.status === 0 || item.status === 1) ? '#FF9800' : item.status === 3 ? '#F44336' : colors.primary;
-  const statusBg = (item.status === 0 || item.status === 1) ? '#FFF3E0' : item.status === 3 ? '#FFEBEE' : colors.primary + '20';
+  const statusMap = {
+    0: { label: 'CHỜ DUYỆT', color: '#FF9800', bg: '#FFF3E0' },
+    2: { label: 'BỊ TỪ CHỐI', color: '#F44336', bg: '#FFEBEE' },
+  };
+  const statusInfo = statusMap[item.status];
+  const hasStatus = showStatus && !!statusInfo;
 
   return (
     <View style={styles.itemCard}>
@@ -55,8 +56,8 @@ export default function ActivityCard({ item, onShare, onViewMap, showStatus = fa
 
         <View style={styles.actionRow}>
           {hasStatus && (
-            <View style={[styles.statusTag, { backgroundColor: statusBg }]}>
-              <Text style={[styles.statusText, { color: statusColor }]}>{statusLabel}</Text>
+            <View style={[styles.statusTag, { backgroundColor: statusInfo.bg }]}>
+              <Text style={[styles.statusText, { color: statusInfo.color }]}>{statusInfo.label}</Text>
             </View>
           )}
           <View style={styles.rightActions}>

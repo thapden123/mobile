@@ -25,9 +25,9 @@ export default function PostDetailScreen({ route, navigation, user }) {
         message: `${item.title}\nĐịa chỉ: ${item.location}\nMô tả: ${item.description || item.note}`,
       });
     } catch (error) {
-      console.error(error.message);
     }
   };
+
 
   const formattedDate = formatDate(item.createdAt);
 
@@ -115,6 +115,7 @@ export default function PostDetailScreen({ route, navigation, user }) {
           <MaterialCommunityIcons name="share-variant" size={20} color={colors.primary} />
           <Text style={styles.secondaryBtnText}>Chia sẻ</Text>
         </TouchableOpacity>
+
         
         {/* Chỉ hiện nút Đặt chân nếu không phải là chủ bài đăng */}
         {String(item?.userId).toLowerCase() !== String(user?.uid).toLowerCase() && (
@@ -131,6 +132,7 @@ export default function PostDetailScreen({ route, navigation, user }) {
           </TouchableOpacity>
         )}
       </View>
+
     </View>
   );
 }

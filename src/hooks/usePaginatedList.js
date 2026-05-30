@@ -16,7 +16,6 @@ export function usePaginatedList(fetchFn, limit) {
       setCursor(res?.nextCursor || null);
       setHasMore(!!res?.nextCursor);
     } catch (err) {
-      console.error(err);
     } finally {
       setLoading(false);
     }

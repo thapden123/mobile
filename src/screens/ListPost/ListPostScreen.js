@@ -17,7 +17,6 @@ export default function ListPostScreen({ navigation }) {
         message: `Thắp sáng niềm tin: ${item.title}\nĐịa chỉ: ${item.location}\nMô tả: ${item.description}`,
       });
     } catch (error) {
-      console.error(error.message);
     }
   };
 

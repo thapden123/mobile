@@ -2,8 +2,8 @@ import { StyleSheet } from 'react-native';
 import { colors, spacing, radius, font } from '../../theme';
 
 export default StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.grayLight },
-  content: { paddingBottom: spacing.xl },
+  container: { flex: 1, backgroundColor: colors.white },
+  content: { paddingBottom: spacing.xl * 2 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
 
   avatarSection: {
@@ -33,10 +33,12 @@ export default StyleSheet.create({
   statsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.grayLight,
+    backgroundColor: colors.white,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: colors.grayBorder,
   },
   statsIcon: { marginRight: spacing.sm },
   statsLabel: { fontSize: font.md, color: colors.textSecondary, marginRight: spacing.sm },
@@ -48,9 +50,21 @@ export default StyleSheet.create({
     marginTop: spacing.sm,
     borderRadius: radius.md,
     padding: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.grayBorder,
+  },
+  feedbackCard: {
+    borderWidth: 1,
+    borderColor: colors.grayBorder,
+  },
+  headerFeedbackBtn: {
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm },
-  cardLabel: { fontSize: font.sm, color: colors.gray },
+  cardLabel: { fontSize: font.md, color: colors.text, fontWeight: '600' },
   viewAllText: { fontSize: 12, color: colors.primary, fontWeight: font.bold },
   viewAllBtn: { flexDirection: 'row', alignItems: 'center' },
 
@@ -117,27 +131,61 @@ export default StyleSheet.create({
     fontWeight: 'bold',
     fontSize: font.md,
   },
-  logoutBtn: {
-    margin: spacing.lg,
+  bottomActions: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    backgroundColor: colors.white,
+    borderTopWidth: 1,
+    borderTopColor: colors.grayLight,
+    gap: spacing.sm,
+  },
+  actionBtn: {
     backgroundColor: colors.primary,
-    borderRadius: radius.sm,
+    borderRadius: radius.full,
     padding: spacing.md,
     alignItems: 'center',
   },
-  logoutText: { color: colors.white, fontSize: font.lg, fontWeight: font.bold },
-  adminFloatingBtn: {
-    position: 'absolute',
-    right: spacing.lg,
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: colors.primary,
-    justifyContent: 'center',
+  adminPinBtn: {
+    backgroundColor: colors.secondary,
+  },
+  actionBtnText: { color: colors.white, fontSize: font.lg, fontWeight: font.bold },
+  sidebarOverlay: {
+    flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+  },
+  sidebarBackdrop: {
+    flex: 1,
+    backgroundColor: colors.overlay,
+  },
+  sidebarBackdropTouchable: {
+    flex: 1,
+  },
+  sidebar: {
+    width: '70%',
+    backgroundColor: colors.white,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.lg,
+  },
+  sidebarTitle: {
+    fontSize: font.md,
+    fontWeight: '600',
+    color: colors.text,
+    marginBottom: spacing.md,
+  },
+  sidebarBtn: {
+    flexDirection: 'row',
     alignItems: 'center',
-    elevation: 8,
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
-    shadowRadius: 8,
+    gap: spacing.sm,
+    paddingVertical: spacing.sm,
+  },
+  sidebarDivider: {
+    height: 1,
+    backgroundColor: colors.grayLight,
+  },
+  sidebarBtnText: {
+    fontSize: font.md,
+    color: colors.text,
+    fontWeight: '500',
   },
 });

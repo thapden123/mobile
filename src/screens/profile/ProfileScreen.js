@@ -1,8 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
-  Image,
   TouchableOpacity,
   ScrollView,
   ActivityIndicator,
@@ -11,27 +10,46 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { colors, spacing } from "../../theme";
 import { useAlert } from "../../hooks/useAlert";
 import { useProfile } from "./useProfile";
-import AlertModal from "../../components/alertmodal/AlertModal";
 import ScreenHeader from "../../components/screenheader/ScreenHeader";
+import ProfileHeader from "./components/ProfileHeader";
+import ProfilePostItem from "./components/ProfilePostItem";
+import ProfileSidebar from "./components/ProfileSidebar";
 import styles from "./ProfileScreen.styles";
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatDate, formatDateOnly } from "../../utils/date";
 
 export default function ProfileScreen({ user, navigation, isAdmin }) {
   const insets = useSafeAreaInsets();
-  const { profile, postCount, footprintCount, footprints, posts, postsLoading, footprintsLoading, logout } =
-    useProfile(user);
+  const [sidebarVisible, setSidebarVisible] = useState(false);
   const {
-    visible,
-    message,
-    showAlert,
-    hideAlert,
-    confirmText,
-    cancelText,
-    showCancel,
-    onConfirm,
-    onCancel,
-  } = useAlert();
+    profile,
+    postCount,
+    footprintCount,
+    footprints,
+    posts,
+    postsLoading,
+    footprintsLoading,
+    logout,
+    postsError,
+    footprintsError,
+    clearPostsError,
+    clearFootprintsError,
+  } = useProfile(user);
+  const { showAlert } = useAlert();
+
+  React.useEffect(() => {
+    if (postsError) {
+      showAlert(postsError);
+      clearPostsError();
+    }
+  }, [postsError, showAlert, clearPostsError]);
+
+  React.useEffect(() => {
+    if (footprintsError) {
+      showAlert(footprintsError);
+      clearFootprintsError();
+    }
+  }, [footprintsError, showAlert, clearFootprintsError]);
 
   const handleLogout = () => {
     showAlert("Bạn chắc chắn muốn đăng xuất?", {
@@ -50,6 +68,12 @@ export default function ProfileScreen({ user, navigation, isAdmin }) {
   };
 
   const joinDate = formatDateOnly(user?.metadata?.creationTime) || "Chưa rõ";
+  const displayName = user?.displayName || profile?.name || "Người dùng";
+  const email = user?.email || profile?.email || "";
+  const avatarUrl =
+    user?.photoURL ||
+    profile?.avatarUrl ||
+    "https://cdn-icons-png.flaticon.com/512/149/149071.png";
 
   if (!profile) {
     return (
@@ -62,44 +86,37 @@ export default function ProfileScreen({ user, navigation, isAdmin }) {
   return (
     <View style={{ flex: 1, backgroundColor: colors.white }}>
       <View style={{ flex: 1 }}>
-        <ScreenHeader title="Hồ sơ" />
+        <ScreenHeader
+          title="Hồ sơ"
+          rightComponent={(
+            <TouchableOpacity
+              style={styles.headerFeedbackBtn}
+              onPress={() => (isAdmin ? setSidebarVisible(true) : navigation.navigate("Feedback"))}
+            >
+              <MaterialCommunityIcons
+                name={isAdmin ? "menu" : "comment-text-outline"}
+                size={22}
+                color={colors.primary}
+              />
+            </TouchableOpacity>
+          )}
+        />
 
         <ScrollView
           style={styles.container}
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.avatarSection}>
-            <Image
-              source={{
-                uri:
-                  user?.photoURL ||
-                  profile.avatarUrl ||
-                  "https://cdn-icons-png.flaticon.com/512/149/149071.png",
-              }}
-              style={styles.avatar}
-            />
-            <Text style={styles.name}>
-              {user?.displayName || profile.name || "Người dùng"}
-            </Text>
-            <Text style={styles.email}>
-              {user?.email || profile.email || ""}
-            </Text>
-            <Text style={styles.joinDate}>Tham gia từ: {joinDate}</Text>
-
-            <View style={styles.statsContainer}>
-              <View style={styles.statsRow}>
-                <MaterialCommunityIcons name="candle" size={20} color={colors.primary} style={styles.statsIcon} />
-                <Text style={styles.statsLabel}>Thắp đèn:</Text>
-                <Text style={styles.statsValue}>{postCount}</Text>
-              </View>
-              <View style={styles.statsRow}>
-                <MaterialCommunityIcons name="shoe-print" size={20} color={colors.primary} style={styles.statsIcon} />
-                <Text style={styles.statsLabel}>Dấu chân:</Text>
-                <Text style={styles.statsValue}>{footprintCount}</Text>
-              </View>
-            </View>
-          </View>
+          <ProfileHeader
+            avatarUrl={avatarUrl}
+            displayName={displayName}
+            email={email}
+            joinDate={`Tham gia từ: ${joinDate}`}
+            postCount={postCount}
+            footprintCount={footprintCount}
+            postLabel="Thắp đèn:"
+            footprintLabel="Dấu chân:"
+          />
 
           <View style={styles.card}>
             <View style={styles.cardHeader}>
@@ -120,22 +137,16 @@ export default function ProfileScreen({ user, navigation, isAdmin }) {
               <Text style={styles.emptyText}>Bạn chưa thắp ngọn nến nào.</Text>
             ) : (
               posts.map((post) => (
-                <View key={post.id} style={styles.postItem}>
-                  <View style={styles.postIconWrapper}>
-                    <MaterialCommunityIcons name="candle" size={24} color={colors.primary} />
-                  </View>
-                  <View style={styles.postInfo}>
-                    <View style={styles.postTitleRow}>
-                      <Text style={styles.postTitle} numberOfLines={1}>{post.title || "Chưa có tiêu đề"}</Text>
-                      {post.status === 0 && (
-                        <View style={[styles.statusTag, styles.statusPending]}>
-                          <Text style={[styles.statusText, styles.statusPendingText]}>CHỜ DUYỆT</Text>
-                        </View>
-                      )}
-                    </View>
-                    <Text style={styles.postDesc} numberOfLines={1}>{post.description || "Chưa có mô tả"}</Text>
-                  </View>
-                </View>
+                <ProfilePostItem
+                  key={post.id}
+                  icon="candle"
+                  title={post.title}
+                  description={post.description}
+                  status={post.status}
+                  titleFallback="Chưa có tiêu đề"
+                  descriptionFallback="Chưa có mô tả"
+                  pendingLabel="CHỜ DUYỆT"
+                />
               ))
             )}
           </View>
@@ -143,12 +154,15 @@ export default function ProfileScreen({ user, navigation, isAdmin }) {
           <View style={styles.card}>
             <View style={styles.cardHeader}>
               <Text style={styles.cardLabel}>Danh sách dấu chân</Text>
-              <TouchableOpacity
-                style={styles.viewAllBtn}
-                onPress={() => navigation.navigate("ListFootPrint", { items: footprints })}>
-                <Text style={styles.viewAllText}>Xem tất cả</Text>
-                <MaterialCommunityIcons name="chevron-right" size={16} color={colors.primary} />
-              </TouchableOpacity>
+              {footprints.length > 0 && (
+                <TouchableOpacity
+                  style={styles.viewAllBtn}
+                  onPress={() => navigation.navigate("ListFootPrint", { items: footprints })}
+                >
+                  <Text style={styles.viewAllText}>Xem tất cả</Text>
+                  <MaterialCommunityIcons name="chevron-right" size={16} color={colors.primary} />
+                </TouchableOpacity>
+              )}
             </View>
             {footprintsLoading ? (
               <ActivityIndicator color={colors.primary} />
@@ -156,56 +170,43 @@ export default function ProfileScreen({ user, navigation, isAdmin }) {
               <Text style={styles.emptyText}>Bạn chưa để lại dấu chân nào.</Text>
             ) : (
               footprints.map((footprint) => (
-                <TouchableOpacity
+                <ProfilePostItem
                   key={footprint.id}
-                  style={styles.postItem}
+                  icon="shoe-print"
+                  title={footprint.title}
+                  description={footprint.location || footprint.description}
+                  rightText={formatDate(footprint.timestamp)}
+                  titleFallback="Chưa có tiêu đề"
+                  descriptionFallback="Đã đặt chân tại đây"
+                  pendingLabel=""
                   onPress={() => navigation.navigate("PostDetail", { item: { id: footprint.postId } })}
-                >
-                  <View style={styles.postIconWrapper}>
-                    <MaterialCommunityIcons name="shoe-print" size={24} color={colors.primary} />
-                  </View>
-                  <View style={styles.postInfo}>
-                    <View style={styles.postTitleRow}>
-                      <Text style={styles.postTitle} numberOfLines={1}>
-                        {footprint.title}
-                      </Text>
-                      <Text style={styles.postTime}>
-                        {formatDate(footprint.timestamp)}
-                      </Text>
-                    </View>
-                    <Text style={styles.postDesc} numberOfLines={1}>
-                      {footprint.location || footprint.description || "Đã đặt chân tại đây"}
-                    </Text>
-                  </View>
-                </TouchableOpacity>
+                />
               ))
             )}
           </View>
-
-          <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
-            <Text style={styles.logoutText}>Đăng xuất</Text>
-          </TouchableOpacity>
         </ScrollView>
       </View>
 
-      {isAdmin && (
-        <TouchableOpacity
-          style={[styles.adminFloatingBtn, { bottom: insets.bottom + spacing.lg }]}
-          onPress={() => navigation.navigate("AdminPost")}
-        >
-          <MaterialCommunityIcons name="shield-account" size={28} color={colors.white} />
+      <View style={[styles.bottomActions, { paddingBottom: insets.bottom + spacing.md }]}>
+        <TouchableOpacity style={styles.actionBtn} onPress={handleLogout}>
+          <Text style={styles.actionBtnText}>Đăng xuất</Text>
         </TouchableOpacity>
-      )}
+      </View>
 
-      <AlertModal
-        visible={visible}
-        message={message}
-        onClose={hideAlert}
-        onConfirm={onConfirm}
-        onCancel={onCancel}
-        confirmText={confirmText}
-        cancelText={cancelText}
-        showCancel={showCancel}
+      <ProfileSidebar
+        visible={sidebarVisible}
+        onClose={() => setSidebarVisible(false)}
+        onApprovePress={() => {
+          setSidebarVisible(false);
+          navigation.navigate("AdminPost");
+        }}
+        onFeedbackPress={() => {
+          setSidebarVisible(false);
+          navigation.navigate("AdminFeedback");
+        }}
+        topInset={insets.top}
+        approveLabel="Phê duyệt bài"
+        feedbackLabel="Xem góp ý"
       />
     </View>
   );

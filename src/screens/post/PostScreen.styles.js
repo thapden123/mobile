@@ -8,7 +8,6 @@ export default StyleSheet.create({
   },
   scrollContent: {
     padding: spacing.md,
-    paddingBottom: spacing.xxl,
   },
   section: {
     marginBottom: spacing.lg,
@@ -137,11 +136,17 @@ export default StyleSheet.create({
     padding: spacing.md,
     borderRadius: radius.full,
     alignItems: 'center',
-    marginTop: spacing.md,
   },
   submitBtnText: {
     color: colors.white,
     fontSize: font.lg,
     fontWeight: 'bold',
+  },
+  bottomActions: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    backgroundColor: colors.white,
+    borderTopWidth: 1,
+    borderTopColor: colors.grayLight,
   },
 });

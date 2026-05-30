@@ -10,7 +10,6 @@ import {
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import OSMMap from "../../components/osm/OSMMap";
 import AsyncButton from "../../components/asyncbutton/AsyncButton";
-import AlertModal from "../../components/alertmodal/AlertModal";
 import { useAsyncAction } from "../../hooks/useAsyncAction";
 import { useAlert } from "../../hooks/useAlert";
 import { useLocation } from "../../hooks/useLocation";
@@ -27,17 +26,7 @@ export default function MapScreen({ navigation, route, user }) {
   const mapRef = useRef(null);
   const fetchingRef = useRef(false);
 
-  const {
-    visible,
-    message,
-    showAlert,
-    hideAlert,
-    confirmText,
-    cancelText,
-    showCancel,
-    onConfirm,
-    onCancel,
-  } = useAlert();
+  const { showAlert } = useAlert();
   const gps = useAsyncAction();
   const search = useAsyncAction();
   const { coordinates, fetchLocation } = useLocation();
@@ -90,7 +79,6 @@ export default function MapScreen({ navigation, route, user }) {
       const fullDetail = await getPostDetail(pin.id);
       navigation.navigate('PostDetail', { item: fullDetail });
     } catch (err) {
-      console.error("Lỗi khi lấy chi tiết:", err);
     }
   }, [user, navigation]);
 
@@ -220,16 +208,6 @@ export default function MapScreen({ navigation, route, user }) {
         </View>
       </Modal>
 
-      <AlertModal
-        visible={visible}
-        message={message}
-        onClose={hideAlert}
-        onConfirm={onConfirm}
-        onCancel={onCancel}
-        confirmText={confirmText}
-        cancelText={cancelText}
-        showCancel={showCancel}
-      />
     </View>
   );
 }

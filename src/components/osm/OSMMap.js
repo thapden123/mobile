@@ -68,8 +68,7 @@ const OSMMap = forwardRef(function OSMMap(props, ref) {
     + '</head><body><div id="map"></div><script>'
 
     + 'var map = L.map("map",{zoomControl:false,attributionControl:false}).setView([' + lat + ',' + lng + '],' + zoom + ');'
-    + 'L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(map);'
-
+    + 'L.tileLayer("https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=vi", { attribution: "Google Maps" }).addTo(map);'
     + 'var markerLayer = L.layerGroup().addTo(map);'
     + 'var pinLayer = L.layerGroup().addTo(map);'
     + 'var pinMap = {};'

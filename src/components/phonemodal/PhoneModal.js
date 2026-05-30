@@ -3,13 +3,12 @@ import { View, Text, TextInput, TouchableOpacity, Modal } from 'react-native';
 import AsyncButton from '../asyncbutton/AsyncButton';
 import { useAsyncAction } from '../../hooks/useAsyncAction';
 import { useAlert } from '../../hooks/useAlert';
-import AlertModal from '../alertmodal/AlertModal';
 import styles from './PhoneModal.styles';
 
 export default function PhoneModal({ visible, onClose, onSuccess, onSave }) {
   const [phone, setPhone] = useState('');
   const { loading, run } = useAsyncAction();
-  const { visible: alertVisible, message, showAlert, hideAlert } = useAlert();
+  const { showAlert } = useAlert();
 
   const handleSave = async () => {
     if (!phone || phone.length < 9) {
@@ -56,7 +55,6 @@ export default function PhoneModal({ visible, onClose, onSuccess, onSave }) {
         </View>
       </Modal>
 
-      <AlertModal visible={alertVisible} message={message} onClose={hideAlert} />
     </>
   );
 }

@@ -13,6 +13,8 @@ export function useProfile(user) {
   const [footprints, setFootprints] = useState([]);
   const [postsLoading, setPostsLoading] = useState(false);
   const [footprintsLoading, setFootprintsLoading] = useState(false);
+  const [postsError, setPostsError] = useState('');
+  const [footprintsError, setFootprintsError] = useState('');
 
   useEffect(() => {
     if (!user) {
@@ -30,13 +32,15 @@ export function useProfile(user) {
     if (!user) return;
     setPostsLoading(true);
     setFootprintsLoading(true);
+    setPostsError('');
+    setFootprintsError('');
 
     getMyPosts(null, PROFILE_PREVIEW_LIMIT)
       .then((postsRes) => {
         setPosts(postsRes?.items || []);
         setPostCount(postsRes?.totalCount || 0);
       })
-      .catch((err) => console.error(err))
+      .catch((err) => setPostsError(err?.message || 'Không thể tải danh sách nến.'))
       .finally(() => setPostsLoading(false));
 
     getMyFootprints(null, PROFILE_PREVIEW_LIMIT)
@@ -44,7 +48,7 @@ export function useProfile(user) {
         setFootprints(footprintsRes?.items || []);
         setFootprintCount(footprintsRes?.totalCount || 0);
       })
-      .catch((err) => console.error(err))
+      .catch((err) => setFootprintsError(err?.message || 'Không thể tải danh sách dấu chân.'))
       .finally(() => setFootprintsLoading(false));
   }, [user]);
 
@@ -59,5 +63,9 @@ export function useProfile(user) {
     logout,
     postCount,
     footprintCount,
+    postsError,
+    footprintsError,
+    clearPostsError: () => setPostsError(''),
+    clearFootprintsError: () => setFootprintsError(''),
   };
 }

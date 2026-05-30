@@ -1,67 +1,59 @@
+import appCheck from '@react-native-firebase/app-check';
+
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL;
 
 const parseResponse = async (res) => {
   const text = await res.text();
-  try {
-    return JSON.parse(text);
-  } catch {
-    return text;
-  }
+  if (!text) return null;
+  try { return JSON.parse(text); } 
+  catch { return text; }
+};
+
+const resolveErrorMessage = (data, fallback) => {
+  if (!data) return fallback;
+  if (typeof data === 'string') return data;
+  if (typeof data?.message === 'string' && data.message.trim()) return data.message;
+  return fallback;
 };
 
 const getAuthHeaders = async () => {
   const { getAuth } = await import('firebase/auth');
   const user = getAuth().currentUser;
   const token = user ? await user.getIdToken() : null;
+  const { token: appCheckToken } = await appCheck().getToken();
   return {
+    'X-Firebase-AppCheck': appCheckToken,
     ...(token && { Authorization: `Bearer ${token}` }),
   };
 };
 
-export const apiGet = async (path) => {
-  const res = await fetch(`${BASE_URL}${path}`, {
-    headers: await getAuthHeaders(),
-  });
+// ─── Core ────────────────────────────────────────────────
+const apiFetch = async (path, options = {}) => {
+  let res;
+  try {
+    const authHeaders = await getAuthHeaders();
+    const isFormData = options.body instanceof FormData;
+
+    res = await fetch(`${BASE_URL}${path}`, {
+      ...options,
+      headers: {
+        ...authHeaders,
+        ...(!isFormData && options.body !== undefined && { 'Content-Type': 'application/json' }),
+        ...options.headers,
+      },
+    });
+  } catch {
+    throw new Error('Mất kết nối mạng. Vui lòng thử lại.');
+  }
+
   const data = await parseResponse(res);
-  if (!res.ok) throw data;
+  if (!res.ok) throw new Error(resolveErrorMessage(data, 'Có lỗi xảy ra.'));
   return data;
 };
 
-export const apiPost = async (path, body) => {
-  const isFormData = body instanceof FormData;
-  const res = await fetch(`${BASE_URL}${path}`, {
-    method: 'POST',
-    headers: {
-      ...await getAuthHeaders(),
-      ...(!isFormData && { 'Content-Type': 'application/json' }),
-    },
-    body: isFormData ? body : JSON.stringify(body),
-  });
-  const data = await parseResponse(res);
-  if (!res.ok) throw data;
-  return data;
-};
-
-export const apiPatch = async (path, body) => {
-  const res = await fetch(`${BASE_URL}${path}`, {
-    method: 'PATCH',
-    headers: {
-      ...await getAuthHeaders(),
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(body),
-  });
-  const data = await parseResponse(res);
-  if (!res.ok) throw data;
-  return data;
-};
-
-export const apiDelete = async (path) => {
-  const res = await fetch(`${BASE_URL}${path}`, {
-    method: 'DELETE',
-    headers: await getAuthHeaders(),
-  });
-  const data = await parseResponse(res);
-  if (!res.ok) throw data;
-  return data;
-};
+// ─── Public API ──────────────────────────────────────────
+export const apiGet    = (path)       => apiFetch(path);
+export const apiDelete = (path)       => apiFetch(path, { method: 'DELETE' });
+export const apiPost   = (path, body) => apiFetch(path, { method: 'POST',  body: body instanceof FormData ? body : JSON.stringify(body) });
+export const apiPatch  = (path, body) => apiFetch(path, { method: 'PATCH', body: JSON.stringify(body) });
+export const apiPut    = (path, body) => apiFetch(path, { method: 'PUT',   body: JSON.stringify(body) });

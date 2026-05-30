@@ -4,9 +4,8 @@ import {
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import ScreenHeader from '../../components/screenheader/ScreenHeader';
-import AlertModal from '../../components/alertmodal/AlertModal';
 import { useAlert } from '../../hooks/useAlert';
-import { getPendingPosts, approvePost, deletePost } from '../../api/posts';
+import { getPendingPosts, approvePost, rejectPost } from '../../api/posts';
 import { colors } from '../../theme';
 import styles from './AdminPostScreen.styles';
 
@@ -14,14 +13,13 @@ export default function AdminPostScreen({ navigation }) {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const { visible, message, showAlert, hideAlert, showCancel, onConfirm, confirmText, cancelText } = useAlert();
+  const { showAlert } = useAlert();
 
   const fetchPosts = useCallback(async () => {
     try {
       const data = await getPendingPosts();
       setPosts(data || []);
     } catch (err) {
-      console.error(err);
       showAlert('Không thể lấy danh sách bài đăng.');
     } finally {
       setLoading(false);
@@ -53,19 +51,20 @@ export default function AdminPostScreen({ navigation }) {
   };
 
   const handleReject = (id) => {
-    showAlert('Bạn có chắc chắn muốn xóa/từ chối bài đăng này?', {
+    showAlert('Xác nhận từ chối bài đăng này?', {
       showCancel: true,
-      confirmText: 'Xóa',
+      confirmText: 'Từ chối',
       onConfirm: async () => {
         try {
-          await deletePost(id);
+          await rejectPost(id);
           setPosts(prev => prev.filter(p => p.id !== id));
         } catch (err) {
-          showAlert(err.message || 'Xóa bài thất bại.');
+          showAlert(err.message || 'Từ chối bài thất bại.');
         }
       }
     });
   };
+
 
   const renderItem = ({ item }) => (
     <View style={styles.card}>
@@ -110,7 +109,7 @@ export default function AdminPostScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <ScreenHeader title="Quản trị" />
+      <ScreenHeader title="Phê duyệt ghim" />
 
       <FlatList
         data={posts}
@@ -128,15 +127,6 @@ export default function AdminPostScreen({ navigation }) {
         }
       />
 
-      <AlertModal
-        visible={visible}
-        message={message}
-        onClose={hideAlert}
-        showCancel={showCancel}
-        onConfirm={onConfirm}
-        confirmText={confirmText}
-        cancelText={cancelText}
-      />
     </View>
   );
 }

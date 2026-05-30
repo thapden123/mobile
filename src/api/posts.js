@@ -1,4 +1,4 @@
-import { apiGet, apiPost, apiPatch, apiDelete } from './client';
+import { apiGet, apiPost, apiPatch } from './client';
 import { Platform } from 'react-native';
 
 export const createPost = async ({ image, location, latitude, longitude, title, note, phone }) => {
@@ -45,4 +45,5 @@ export const getPendingPosts = async () => apiGet('/api/posts/pending');
 
 export const approvePost = async (id) => apiPatch(`/api/posts/${id}/approve`);
 
-export const deletePost = async (id) => apiDelete(`/api/posts/${id}`);
+export const rejectPost = async (id) => apiPatch(`/api/posts/${id}/reject`);
+

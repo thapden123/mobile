@@ -3,18 +3,19 @@ import { View, Text, TextInput, TouchableOpacity, Image, ScrollView, Switch } fr
 import * as ImagePicker from 'expo-image-picker';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ScreenHeader from '../../components/screenheader/ScreenHeader';
 import AsyncButton from '../../components/asyncbutton/AsyncButton';
-import AlertModal from '../../components/alertmodal/AlertModal';
 import { useAsyncAction } from '../../hooks/useAsyncAction';
 import { useAlert } from '../../hooks/useAlert';
 import { useLocation } from '../../hooks/useLocation';
 import { usePostForm } from './usePostForm';
-import { colors } from '../../theme';
+import { colors, spacing } from '../../theme';
 import styles from './PostScreen.styles';
 
 export default function PostScreen({ user }) {
   const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
   const { location, coordinates, loading: locationLoading, fetchLocation } = useLocation();
   const {
     image, setImage,
@@ -27,7 +28,7 @@ export default function PostScreen({ user }) {
     submitPost,
   } = usePostForm(user);
   const postAction = useAsyncAction();
-  const { visible, message, showAlert, hideAlert, confirmText, cancelText, showCancel, onConfirm, onCancel } = useAlert();
+  const { showAlert } = useAlert();
 
   const pickImage = async () => {
     const { granted } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -160,6 +161,9 @@ export default function PostScreen({ user }) {
           </View>
         )}
 
+      </ScrollView>
+
+      <View style={[styles.bottomActions, { paddingBottom: insets.bottom + spacing.md }]}>
         <AsyncButton
           style={[styles.submitBtn, !isFormValid && { backgroundColor: colors.gray }]}
           onPress={handlePost}
@@ -168,18 +172,8 @@ export default function PostScreen({ user }) {
         >
           <Text style={styles.submitBtnText}>Thêm điểm ghim</Text>
         </AsyncButton>
-      </ScrollView>
+      </View>
 
-      <AlertModal
-        visible={visible}
-        message={message}
-        onClose={hideAlert}
-        onConfirm={onConfirm}
-        onCancel={onCancel}
-        confirmText={confirmText}
-        cancelText={cancelText}
-        showCancel={showCancel}
-      />
     </View>
   );
 }

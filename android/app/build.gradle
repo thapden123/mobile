@@ -87,9 +87,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'com.anonymous.Lanh'
+    namespace 'com.haha.thapden'
     defaultConfig {
-        applicationId 'com.anonymous.Lanh'
+        applicationId 'com.haha.thapden'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
@@ -179,6 +179,9 @@ dependencies {
     } else {
         implementation jscFlavor
     }
+    
+    implementation 'com.google.firebase:firebase-appcheck-playintegrity'
+    implementation 'com.google.firebase:firebase-appcheck-debug'
 }
 
 apply plugin: 'com.google.gms.google-services'

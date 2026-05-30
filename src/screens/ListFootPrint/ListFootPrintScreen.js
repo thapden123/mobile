@@ -17,7 +17,6 @@ export default function ListFootPrintScreen({ navigation }) {
         message: `Dấu chân thiện nguyện: ${item.title}\nĐịa chỉ: ${item.location}\nMô tả: ${item.description || item.note}`,
       });
     } catch (error) {
-      console.error(error.message);
     }
   };
 

@@ -4,7 +4,6 @@ import {
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import AlertModal from '../../components/alertmodal/AlertModal';
 import AsyncButton from '../../components/asyncbutton/AsyncButton';
 import { useAlert } from '../../hooks/useAlert';
 import { useLocation } from '../../hooks/useLocation';
@@ -16,7 +15,7 @@ export default function CheckInScreen({ navigation, route }) {
   const { postId, latitude: postLat, longitude: postLng } = route.params;
   const [selectedImage, setSelectedImage] = useState(null);
   const [submitting, setSubmitting] = useState(false);
-  const { visible, message, showAlert, hideAlert, confirmText, cancelText, showCancel, onConfirm, onCancel } = useAlert();
+  const { showAlert } = useAlert();
   const { coordinates, fetchLocation } = useLocation();
 
   const handlePickImage = async () => {
@@ -197,7 +196,6 @@ const handleSubmit = async () => {
         </AsyncButton>
       </View>
 
-      <AlertModal visible={visible} message={message} onClose={hideAlert} onConfirm={onConfirm} onCancel={onCancel} confirmText={confirmText} cancelText={cancelText} showCancel={showCancel} />
     </View>
   );
 }

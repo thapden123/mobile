@@ -12,6 +12,8 @@ import ProfileScreen from "../screens/Profile/ProfileScreen";
 import PostDetailScreen from "../screens/PostDetail/PostDetailScreen";
 import CheckInScreen from "../screens/Checkin/CheckinScreen";
 import AdminPostScreen from "../screens/AdminPost/AdminPostScreen";
+import AdminFeedbackScreen from "../screens/AdminFeedback/AdminFeedbackScreen";
+import FeedbackScreen from "../screens/Feedback/FeedbackScreen";
 import { getMe } from "../api/me";
 
 const Stack = createStackNavigator();
@@ -43,7 +45,6 @@ export default function AppNavigator() {
         // Backend trả về trực tiếp giá trị boolean
         if (isActive) setIsAdmin(!!me);
       } catch (err) {
-        console.error("Lỗi khi lấy thông tin Admin:", err);
         if (isActive) setIsAdmin(false);
       }
     };
@@ -71,11 +72,15 @@ export default function AppNavigator() {
         </Stack.Screen>
 
         <Stack.Screen name="PostDetail">
-          {(props) => <PostDetailScreen {...props} user={user} />}
+          {(props) => <PostDetailScreen {...props} user={user} isAdmin={isAdmin} />}
         </Stack.Screen>
 
         <Stack.Screen name="CheckIn">
           {(props) => <CheckInScreen {...props} user={user} />}
+        </Stack.Screen>
+
+        <Stack.Screen name="Feedback">
+          {(props) => <FeedbackScreen {...props} />}
         </Stack.Screen>
 
         <Stack.Screen name="Post">
@@ -92,7 +97,10 @@ export default function AppNavigator() {
 
         {/* Màn hình dành riêng cho Admin */}
         {isAdmin && (
-          <Stack.Screen name="AdminPost" component={AdminPostScreen} />
+          <>
+            <Stack.Screen name="AdminPost" component={AdminPostScreen} />
+            <Stack.Screen name="AdminFeedback" component={AdminFeedbackScreen} />
+          </>
         )}
 
         <Stack.Screen name="ListPost" component={ListPostScreen} />
