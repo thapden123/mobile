@@ -1,0 +1,47 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Node / React Native
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+android/.gradle/
+android/build/
+android/app/build/
+ios/build/
+ios/Pods/
+*.xcworkspace
+
+# Firebase
+*-firebase-adminsdk-*.json
+google-services.json
+android/app/google-services.json
+
+# Android signing
+*.keystore
+*.jks
+android/app/debug.keystore
+
+# Expo
+.expo/
+.expo-shared/
+
+# Metro / Hermes / Bundle
+.metro-health-check*
+*.hbc
+*.bundle
+
+# Environment
+.env.*
+.env
+!.env.example
+
+# Misc
+coverage/
+dist/
+temp/
+tmp/
