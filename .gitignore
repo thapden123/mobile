@@ -25,6 +25,8 @@ android/app/google-services.json
 *.keystore
 *.jks
 android/app/debug.keystore
+android/keystore.properties
+keystore.properties
 
 # Expo
 .expo/
